@@ -1,6 +1,5 @@
 using System.Text.Json;
 using eShop.Catalog.API.Services;
-using Pgvector;
 
 namespace eShop.Catalog.API.Infrastructure;
 
@@ -15,10 +14,6 @@ public partial class CatalogContextSeed(
         var useCustomizationData = settings.Value.UseCustomizationData;
         var contentRootPath = env.ContentRootPath;
         var picturePath = env.WebRootPath;
-
-        // Workaround from https://github.com/npgsql/efcore.pg/issues/292#issuecomment-388608426
-        context.Database.OpenConnection();
-        ((NpgsqlConnection)context.Database.GetDbConnection()).ReloadTypes();
 
         if (!context.CatalogItems.Any())
         {
@@ -61,7 +56,7 @@ public partial class CatalogContextSeed(
             if (catalogAI.IsEnabled)
             {
                 logger.LogInformation("Generating {NumItems} embeddings", catalogItems.Length);
-                IReadOnlyList<Vector>? embeddings = await catalogAI.GetEmbeddingsAsync(catalogItems);
+                IReadOnlyList<float[]>? embeddings = await catalogAI.GetEmbeddingsAsync(catalogItems);
                 for (int i = 0; i < catalogItems.Length; i++)
                 {
                     catalogItems[i].Embedding = embeddings?[i];

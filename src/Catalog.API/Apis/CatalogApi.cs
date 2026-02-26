@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Numerics.Tensors;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Pgvector.EntityFrameworkCore;
 
 namespace eShop.Catalog.API;
 
@@ -255,35 +255,29 @@ public static class CatalogApi
             return await GetItemsByName(paginationRequest, services, text);
         }
 
-        // Get the total number of items
         var totalItems = await services.Context.CatalogItems
             .LongCountAsync();
 
-        // Get the next page of items, ordered by most similar (smallest distance) to the input search
-        List<CatalogItem> itemsOnPage;
+        var allItemsWithEmbeddings = await services.Context.CatalogItems
+            .Where(c => c.Embedding != null)
+            .ToListAsync();
+
+        var ranked = allItemsWithEmbeddings
+            .Select(c => new { Item = c, Distance = CosineDistance(c.Embedding!, vector) })
+            .OrderBy(c => c.Distance)
+            .ToList();
+
         if (services.Logger.IsEnabled(LogLevel.Debug))
         {
-            var itemsWithDistance = await services.Context.CatalogItems
-                .Where(c => c.Embedding != null)
-                .Select(c => new { Item = c, Distance = c.Embedding!.CosineDistance(vector) })
-                .OrderBy(c => c.Distance)
-                .Skip(pageSize * pageIndex)
-                .Take(pageSize)
-                .ToListAsync();
-
-            services.Logger.LogDebug("Results from {text}: {results}", text, string.Join(", ", itemsWithDistance.Select(i => $"{i.Item.Name} => {i.Distance}")));
-
-            itemsOnPage = itemsWithDistance.Select(i => i.Item).ToList();
+            services.Logger.LogDebug("Results from {text}: {results}", text,
+                string.Join(", ", ranked.Take(pageSize).Select(i => $"{i.Item.Name} => {i.Distance}")));
         }
-        else
-        {
-            itemsOnPage = await services.Context.CatalogItems
-                .Where(c => c.Embedding != null)
-                .OrderBy(c => c.Embedding!.CosineDistance(vector))
-                .Skip(pageSize * pageIndex)
-                .Take(pageSize)
-                .ToListAsync();
-        }
+
+        var itemsOnPage = ranked
+            .Skip(pageSize * pageIndex)
+            .Take(pageSize)
+            .Select(i => i.Item)
+            .ToList();
 
         return TypedResults.Ok(new PaginatedItems<CatalogItem>(pageIndex, pageSize, totalItems, itemsOnPage));
     }
@@ -419,4 +413,10 @@ public static class CatalogApi
 
     public static string GetFullPath(string contentRootPath, string pictureFileName) =>
         Path.Combine(contentRootPath, "Pics", pictureFileName);
+
+    private static float CosineDistance(float[] a, float[] b)
+    {
+        var similarity = TensorPrimitives.CosineSimilarity(a.AsSpan(), b.AsSpan());
+        return 1f - similarity;
+    }
 }

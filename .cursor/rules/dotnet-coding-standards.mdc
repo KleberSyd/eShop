@@ -1,0 +1,38 @@
+---
+description: C# and .NET coding conventions for the eShop solution
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# .NET Coding Standards
+
+## Naming Conventions
+
+- `PascalCase` for public members, types, namespaces, and methods
+- `_camelCase` for private fields (with underscore prefix)
+- `camelCase` for local variables and parameters
+- `I` prefix for interfaces: `IOrderRepository`
+- `T` prefix for generic type parameters: `TEntity`
+
+## Async/Await
+
+- NEVER use `.Result`, `.Wait()`, or `.GetAwaiter().GetResult()` — these cause deadlocks
+- All async methods must return `Task` or `Task<T>` and suffix with `Async`
+- Use `CancellationToken` in all async methods that accept it
+- Prefer `await` over `Task.ContinueWith`
+
+## Null Safety
+
+- Enable nullable reference types (`#nullable enable`) in all new files
+- Use `is null` / `is not null` instead of `== null` / `!= null`
+- Avoid the null-forgiving operator (`!`) — handle nulls explicitly
+- Use `??` and `??=` for default values
+
+## General
+
+- Use `ILogger<T>` for logging — never `Console.WriteLine` or `Debug.WriteLine`
+- Prefer `record` types for DTOs, events, and value objects
+- Use `sealed` on classes not designed for inheritance
+- Use file-scoped namespaces (`namespace X;`)
+- Use primary constructors where appropriate
+- Prefer pattern matching over type casting

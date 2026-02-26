@@ -1,0 +1,36 @@
+---
+description: Integration event patterns for inter-service communication via RabbitMQ
+globs: "**/*IntegrationEvent*.cs,**/*EventHandler*.cs,**/IntegrationEventLog*/**/*.cs"
+alwaysApply: false
+---
+
+# Integration Events
+
+## Event Design
+
+- Integration events must be immutable — use `record` types
+- Name events in past tense: `OrderStartedIntegrationEvent`, `OrderStockConfirmedIntegrationEvent`
+- NEVER change the schema of published events — this is a breaking change for all subscribers
+- Add new fields as optional with default values for backward compatibility
+- Include a unique event ID and creation timestamp in every event
+
+## Publishing
+
+- Use the Outbox pattern via `IntegrationEventLogEF` for reliable event publishing
+- Save domain changes and integration event log entry in the same transaction
+- Publish events only after the transaction commits successfully
+- NEVER publish events before the database transaction is committed
+
+## Handling
+
+- Event handlers MUST be idempotent — the same event may be delivered more than once
+- Use the event ID to detect and skip duplicate processing
+- NEVER throw exceptions in event handlers — log the error and handle gracefully
+- Keep handlers focused: validate, process, acknowledge
+- If handler fails, use retry policies with exponential backoff
+
+## Event Bus (RabbitMQ)
+
+- All services share the same RabbitMQ instance managed by Aspire
+- Use `IEventBus` abstraction — never reference RabbitMQ directly in service code
+- Register event subscriptions in each service's `Extensions.cs`

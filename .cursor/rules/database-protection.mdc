@@ -1,0 +1,32 @@
+---
+description: Prevent accidental database destruction across all eShop databases
+alwaysApply: true
+---
+
+# Database Protection
+
+This project uses 4 SQL Server databases: CatalogDB, IdentityDB, OrderingDB, WebHooksDB.
+
+## Forbidden Operations
+
+- NEVER use `Database.EnsureDeleted()` or `EnsureDeleted` in any context
+- NEVER execute `DROP DATABASE`, `DROP TABLE`, or `DROP SCHEMA`
+- NEVER execute `TRUNCATE TABLE` on any table
+- NEVER execute `DELETE FROM` without a `WHERE` clause
+- NEVER call `Database.Migrate()` without explicit user confirmation
+- NEVER modify or replace connection strings pointing to production environments
+- NEVER use `dbContext.Database.ExecuteSqlRaw()` with destructive DDL statements
+
+## Required Practices
+
+- Always use EF Core migrations for schema changes (never raw DDL)
+- Always confirm with the user before any operation that modifies database schema
+- Always back up data considerations before bulk updates or deletes
+- When seeding data, use upsert logic (`AddOrUpdate`) to avoid duplicating records
+- Treat `CatalogContextSeed` and similar seed classes as critical — never remove seed data without confirmation
+
+## Connection String Safety
+
+- Never hardcode connection strings in source code
+- Use `appsettings.Development.json` only for local dev
+- Production connection strings must come from environment variables or Aspire configuration

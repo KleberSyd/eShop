@@ -1,0 +1,34 @@
+---
+description: Safe Entity Framework Core migration practices
+globs: "**/Migrations/**/*.cs,**/*Context*.cs"
+alwaysApply: false
+---
+
+# EF Core Migration Safety
+
+## Forbidden Operations
+
+- NEVER modify an existing migration that has already been applied to any database
+- NEVER delete migration files without creating a proper rollback migration first
+- NEVER manually edit the `ModelSnapshot` file
+- NEVER use `Down()` with `migrationBuilder.DropTable()` on tables containing production data
+- NEVER rename columns directly — always create new column, migrate data, then drop old column
+
+## Required Practices
+
+- Always create a new migration for schema changes: `dotnet ef migrations add <Name>`
+- Always review generated SQL before applying: `dotnet ef migrations script`
+- Always test migrations against a local copy of the database first
+- Name migrations descriptively: `AddShippingAddressToOrder`, not `Update1`
+- Keep migrations small and focused on a single schema change
+- When adding non-nullable columns to existing tables, always provide a default value
+
+## Migration Order
+
+Each DbContext has its own migration history:
+- `CatalogContext` → CatalogDB
+- `ApplicationDbContext` → IdentityDB
+- `OrderingContext` → OrderingDB
+- `WebhooksContext` → WebHooksDB
+
+Never mix migration concerns across contexts.

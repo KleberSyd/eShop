@@ -1,0 +1,34 @@
+---
+description: Prevent accidental destruction of project files, configurations, and services
+alwaysApply: true
+---
+
+# Destructive Operations Protection
+
+## Forbidden Operations
+
+- NEVER delete `.csproj` project files without explicit user confirmation
+- NEVER remove packages from `Directory.Packages.props` without analyzing cross-project impact
+- NEVER remove service registrations from `eShop.AppHost/Program.cs`
+- NEVER delete or rename public interfaces, base classes, or contracts (breaking changes)
+- NEVER remove `Docker` or container configuration files
+- NEVER delete test projects or test files
+- NEVER remove `GlobalUsings.cs` files
+- NEVER delete `eShop.ServiceDefaults` project or its contents
+
+## Required Practices
+
+- Always confirm with the user before deleting any file or folder
+- Before removing a NuGet package, search for all usages across the solution
+- Before removing a service from AppHost, verify no other services depend on it
+- Before renaming public APIs, check all consumers and integration tests
+- When refactoring, prefer deprecation over immediate removal
+- Always preserve `.sln` file integrity when adding or removing projects
+
+## High-Risk Files (require extra caution)
+
+- `Directory.Packages.props` — central package management for entire solution
+- `eShop.AppHost/Program.cs` — orchestrates all services and infrastructure
+- `**/Program.cs` — service entry points
+- `**/Extensions/Extensions.cs` — service registration and DI configuration
+- `Directory.Build.props` / `Directory.Build.targets` — build configuration

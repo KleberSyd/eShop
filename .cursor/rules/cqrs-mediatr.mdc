@@ -1,0 +1,39 @@
+---
+description: CQRS and MediatR patterns for command/query separation
+globs: "**/Commands/**/*.cs,**/Queries/**/*.cs,**/Behaviors/**/*.cs"
+alwaysApply: false
+---
+
+# CQRS with MediatR
+
+## Commands
+
+- Commands represent intent to change state — name them as imperative: `CreateOrderCommand`
+- Commands must be immutable (use `record` types)
+- One command handler per command: `IRequestHandler<TCommand, TResult>`
+- Wrap state-changing commands in `TransactionBehavior` for atomicity
+- Use `IdentifiedCommand<T>` wrapper for idempotent command processing
+
+## Queries
+
+- Queries NEVER modify state — they are pure read operations
+- Queries can bypass the domain model and use Dapper or raw SQL for performance
+- Return DTOs from queries, never domain entities
+
+## Pipeline Behaviors (order matters)
+
+1. `LoggingBehavior` — log command execution
+2. `ValidatorBehavior` — validate with FluentValidation before processing
+3. `TransactionBehavior` — wrap in a database transaction
+
+## Validation
+
+- Use FluentValidation for command validation via `ValidatorBehavior`
+- Validators live alongside their commands
+- Return validation errors as `BadRequest` responses, not exceptions
+
+## Handler Guidelines
+
+- Keep handlers focused — delegate complex logic to domain entities
+- Handlers coordinate: load aggregate, call domain method, persist
+- NEVER put business logic in handlers — it belongs in the domain model

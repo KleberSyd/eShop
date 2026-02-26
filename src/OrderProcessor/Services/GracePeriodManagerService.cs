@@ -1,6 +1,6 @@
-﻿using eShop.EventBus.Abstractions;
+using eShop.EventBus.Abstractions;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
-using Npgsql;
 using eShop.OrderProcessor.Events;
 
 namespace eShop.OrderProcessor.Services
@@ -9,7 +9,7 @@ namespace eShop.OrderProcessor.Services
         IOptions<BackgroundTaskOptions> options,
         IEventBus eventBus,
         ILogger<GracePeriodManagerService> logger,
-        NpgsqlDataSource dataSource) : BackgroundService
+        SqlConnection sqlConnection) : BackgroundService
     {
         private readonly BackgroundTaskOptions _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
 
@@ -64,14 +64,14 @@ namespace eShop.OrderProcessor.Services
         {
             try
             {
-                using var conn = dataSource.CreateConnection();
+                using var conn = new SqlConnection(sqlConnection.ConnectionString);
                 using var command = conn.CreateCommand();
                 command.CommandText = """
-                    SELECT "Id"
+                    SELECT [Id]
                     FROM ordering.orders
-                    WHERE CURRENT_TIMESTAMP - "OrderDate" >= @GracePeriodTime AND "OrderStatus" = 'Submitted'
+                    WHERE DATEDIFF(MINUTE, [OrderDate], GETUTCDATE()) >= @GracePeriodTime AND [OrderStatus] = 'Submitted'
                     """;
-                command.Parameters.AddWithValue("GracePeriodTime", TimeSpan.FromMinutes(_options.GracePeriodTime));
+                command.Parameters.AddWithValue("@GracePeriodTime", _options.GracePeriodTime);
 
                 List<int> ids = [];
 
@@ -84,7 +84,7 @@ namespace eShop.OrderProcessor.Services
 
                 return ids;
             }
-            catch (NpgsqlException exception)
+            catch (SqlException exception)
             {
                 logger.LogError(exception, "Fatal error establishing database connection");
             }

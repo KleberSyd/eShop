@@ -1,0 +1,40 @@
+---
+description: API design conventions for eShop Minimal APIs and endpoints
+globs: "**/Apis/**/*.cs,**/Controllers/**/*.cs,**/Endpoints/**/*.cs"
+alwaysApply: false
+---
+
+# API Conventions
+
+## Minimal APIs
+
+- Use `TypedResults` for compile-time return type safety
+- Group related endpoints using `MapGroup()` with a common prefix
+- Use `MapGet`, `MapPost`, `MapPut`, `MapDelete` — match HTTP verb to operation semantics
+- Return appropriate status codes: `200 OK`, `201 Created`, `204 NoContent`, `400 BadRequest`, `404 NotFound`
+
+## Input Validation
+
+- Validate all inputs before processing — never trust client data
+- Use FluentValidation or Data Annotations for request validation
+- Return `400 BadRequest` with a `ProblemDetails` body for validation failures
+- Sanitize string inputs to prevent injection attacks
+
+## Pagination
+
+- All list endpoints must support pagination using `PaginationRequest` (pageSize, pageIndex)
+- Return total count alongside paginated results
+- Set reasonable default and maximum page sizes
+
+## Error Handling
+
+- Use `ProblemDetails` (RFC 9457) for all error responses
+- Never expose stack traces or internal details in error responses
+- Log errors with `ILogger<T>` including correlation IDs
+- Use global exception handling middleware for unhandled exceptions
+
+## OpenAPI Documentation
+
+- Document all endpoints with OpenAPI metadata
+- Include request/response examples where helpful
+- Tag endpoints by domain for grouping in Swagger UI
