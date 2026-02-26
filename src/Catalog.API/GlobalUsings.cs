@@ -1,4 +1,4 @@
-﻿global using Asp.Versioning;
+global using Asp.Versioning;
 global using Asp.Versioning.Conventions;
 global using eShop.Catalog.API;
 global using eShop.Catalog.API.Infrastructure;
@@ -17,4 +17,4 @@ global using eShop.ServiceDefaults;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.Extensions.Options;
-global using Npgsql;
+global using Microsoft.Data.SqlClient;

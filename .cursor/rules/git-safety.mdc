@@ -1,0 +1,30 @@
+---
+description: Prevent destructive Git operations and protect repository integrity
+alwaysApply: true
+---
+
+# Git Safety
+
+## Forbidden Operations
+
+- NEVER `git push --force` or `git push -f` to `main` or `master`
+- NEVER `git reset --hard` without explicit user confirmation
+- NEVER `git clean -fd` without first listing files with `git clean -fdn`
+- NEVER delete remote branches without user confirmation
+- NEVER `git rebase` on shared/public branches
+- NEVER run `git stash drop` or `git stash clear` without confirmation
+- NEVER amend commits that have been pushed to remote
+
+## Required Practices
+
+- Always create a feature branch before making changes
+- Always run `git status` and `git diff` before committing
+- Write descriptive commit messages explaining the "why", not just "what"
+- Use `git stash` to save work before switching branches
+- Verify the target branch before merging or rebasing
+
+## Branch Naming
+
+- Features: `feature/<description>`
+- Fixes: `fix/<description>`
+- Hotfixes: `hotfix/<description>`

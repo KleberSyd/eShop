@@ -1,4 +1,4 @@
-﻿using eShop.Catalog.API.Services;
+using eShop.Catalog.API.Services;
 
 public static class Extensions
 {
@@ -12,13 +12,7 @@ public static class Extensions
             return;
         }
 
-        builder.AddNpgsqlDbContext<CatalogContext>("catalogdb", configureDbContextOptions: dbContextOptionsBuilder =>
-        {
-            dbContextOptionsBuilder.UseNpgsql(builder =>
-            {
-                builder.UseVector();
-            });
-        });
+        builder.AddSqlServerDbContext<CatalogContext>("catalogdb");
 
         // REVIEW: This is done for development ease but shouldn't be here in production
         builder.Services.AddMigration<CatalogContext, CatalogContextSeed>();

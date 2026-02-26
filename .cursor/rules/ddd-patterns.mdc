@@ -1,0 +1,41 @@
+---
+description: Domain-Driven Design patterns for the Ordering bounded context
+globs: "src/Ordering.Domain/**/*.cs,src/Ordering.Infrastructure/**/*.cs,src/Ordering.API/**/*.cs"
+alwaysApply: false
+---
+
+# DDD Patterns
+
+## Aggregate Rules
+
+- Entities must inherit from the `Entity` base class
+- Only aggregate roots implement `IAggregateRoot`
+- External references to aggregates must use the aggregate root's ID only
+- Aggregates: `Order`, `Buyer` — all modifications go through their root
+- Protect invariants inside the aggregate — never set properties directly from outside
+
+## Value Objects
+
+- Value objects must be immutable (no public setters)
+- Override `Equals` and `GetHashCode` based on structural equality
+- Example: `Address` is a value object in the Order aggregate
+
+## Domain Events
+
+- Use domain events for side effects within the same bounded context
+- Name events in past tense: `OrderStartedDomainEvent`, `OrderShippedDomainEvent`
+- Dispatch domain events via MediatR after `SaveChanges`
+- NEVER throw exceptions in domain event handlers — log and handle gracefully
+
+## Repository Pattern
+
+- Define repository interfaces in the Domain layer: `IOrderRepository`, `IBuyerRepository`
+- Implement repositories in Infrastructure layer
+- Repositories exist only for aggregate roots
+- NEVER access `OrderingContext` directly from outside Infrastructure
+
+## Unit of Work
+
+- `OrderingContext` implements `IUnitOfWork`
+- Call `SaveEntitiesAsync()` to persist changes and dispatch domain events
+- NEVER call `SaveChanges` directly — use `SaveEntitiesAsync` to ensure event dispatch

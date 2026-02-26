@@ -1,0 +1,46 @@
+---
+description: Testing conventions and standards for eShop unit and functional tests
+globs: "tests/**/*.cs"
+alwaysApply: false
+---
+
+# Testing Standards
+
+## Test Naming
+
+- Name tests: `MethodName_Scenario_ExpectedResult`
+- Example: `CreateOrder_WithValidItems_ReturnsOrderId`
+- Use descriptive names that read as specifications
+
+## Test Structure
+
+- Follow Arrange / Act / Assert pattern in every test
+- One logical assertion per test — test one behavior at a time
+- Keep tests independent — no shared mutable state between tests
+- Tests must be deterministic — no dependency on time, network, or external services
+
+## Mocking
+
+- Mock only external dependencies (databases, HTTP clients, message buses)
+- Prefer fakes over mocks for complex dependencies
+- NEVER mock the class under test
+- Use `NSubstitute` or `Moq` consistently — don't mix mocking frameworks
+
+## Unit Tests
+
+- Test domain logic (aggregates, entities, value objects) without infrastructure
+- Test command validators independently
+- Test domain event generation from aggregate operations
+
+## Functional Tests
+
+- Use `WebApplicationFactory<T>` for API integration tests
+- Use in-memory database or test containers for database tests
+- Test happy paths and key error scenarios
+- Verify HTTP status codes and response shapes
+
+## Protection Rules
+
+- NEVER delete existing test files without explicit user confirmation
+- NEVER reduce test coverage — only add or improve tests
+- NEVER skip or ignore tests without documenting the reason

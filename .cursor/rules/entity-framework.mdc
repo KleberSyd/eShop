@@ -1,0 +1,36 @@
+---
+description: Entity Framework Core best practices and safety guidelines
+globs: "**/Infrastructure/**/*.cs,**/*Context*.cs,**/EntityConfigurations/**/*.cs"
+alwaysApply: false
+---
+
+# Entity Framework Core Best Practices
+
+## Query Performance
+
+- Use `AsNoTracking()` for all read-only queries
+- Use `Include()` / `ThenInclude()` explicitly — no lazy loading
+- Avoid N+1 queries: always check generated SQL for list operations
+- Use projection (`Select`) to fetch only needed columns for large datasets
+- Use `AsSplitQuery()` for queries with multiple collection includes
+
+## Configuration
+
+- Configure entities via `IEntityTypeConfiguration<T>` — never in `OnModelCreating` directly
+- Define indexes, constraints, and relationships explicitly in configuration classes
+- Use `HasMaxLength()` for all string properties
+- Configure cascade delete behavior explicitly
+
+## Context Usage
+
+- NEVER inject `DbContext` into controllers or API endpoints directly
+- Use the repository pattern or service layer to access data
+- Scope `DbContext` lifetime to the request (default in ASP.NET Core DI)
+- Use `IUnitOfWork` pattern for coordinated transactions in Ordering
+
+## Dangerous Patterns to Avoid
+
+- NEVER use `Database.ExecuteSqlRaw()` with user input (SQL injection risk)
+- NEVER call `SaveChanges()` in a loop — batch operations
+- NEVER use `Update()` when only a few properties changed — track changes naturally
+- NEVER disable change tracking globally

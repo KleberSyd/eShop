@@ -1,0 +1,39 @@
+---
+description: .NET Aspire orchestration conventions for the eShop AppHost
+globs: "src/eShop.AppHost/**/*.cs,src/eShop.ServiceDefaults/**/*.cs"
+alwaysApply: false
+---
+
+# .NET Aspire Conventions
+
+## AppHost Orchestration
+
+- All services, databases, and infrastructure resources are defined in `eShop.AppHost/Program.cs`
+- Use `WaitFor()` to declare service dependencies and startup order
+- Keep resources persistent with `WithLifetime(ContainerLifetime.Persistent)` for dev experience
+- Configure HTTP/HTTPS endpoints via environment variables, not hardcoded ports
+
+## Resource Safety
+
+- NEVER remove infrastructure resources (SQL Server, Redis, RabbitMQ) without confirmation
+- NEVER remove database definitions from the SQL Server resource
+- NEVER change resource names — other services reference them by name
+- NEVER remove `WithReference()` bindings without checking dependent services
+
+## Service Registration
+
+- Each service project uses `eShop.ServiceDefaults` for shared configuration
+- Register OpenTelemetry, health checks, and service discovery via `AddServiceDefaults()`
+- Configure service-specific dependencies in each project's `Extensions.cs`
+
+## Health Checks
+
+- All API services must have HTTP health check endpoints
+- Background services should report health via their hosting infrastructure
+- Use `AddDefaultHealthChecks()` from ServiceDefaults as baseline
+
+## Environment Variables
+
+- Pass service URLs via Aspire environment variables, not configuration files
+- Use `WithEnvironment()` for service-specific settings
+- Callback URLs for OAuth must match the identity provider configuration
